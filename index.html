@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Freelance Hourly Rate & Project Quote Calculator. Calculate your ideal freelance rate based on income goals, taxes, and expenses.">
+    <title>Freelance Rate & Quote Calculator | Free Pricing Tool</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { font-size: 2rem; margin-bottom: 8px; }
+        header p { color: var(--muted); }
+        
+        /* Ad Banner Slot */
+        .ad-slot {
+            background: #e2e8f0;
+            border: 1px dashed #94a3b8;
+            color: #475569;
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        input[type="number"]:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+        .result-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .result-box h2 { font-size: 0.9rem; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em; }
+        .rate-display { font-size: 2.75rem; font-weight: 800; color: var(--text); margin: 8px 0; }
+        
+        .breakdown { list-style: none; margin-bottom: 24px; }
+        .breakdown li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        /* High-Converting Affiliate Box */
+        .affiliate-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .affiliate-box h3 { font-size: 1rem; color: #166534; margin-bottom: 6px; }
+        .affiliate-box p { font-size: 0.85rem; color: #15803d; margin-bottom: 12px; }
+        .btn-affiliate {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-affiliate:hover { opacity: 0.9; }
+
+        .seo-content { margin-top: 40px; padding: 24px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
+        .seo-content h2 { margin-bottom: 12px; font-size: 1.3rem; }
+        .seo-content p { margin-bottom: 12px; color: var(--muted); font-size: 0.95rem; }
+        footer { text-align: center; margin-top: 30px; font-size: 0.85rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Freelance Rate & Quote Calculator</h1>
+        <p>Calculate your minimum profitable hourly rate and project quotes in seconds.</p>
+    </header>
+
+    <!-- TOP AD SLOT: Replace with Google AdSense / Ezoic Code -->
+    <div class="ad-slot">
+        [AD_SLOT_PLACEHOLDER: 728x90 Leaderboard Banner]
+    </div>
+
+    <div class="grid">
+        <!-- Input Section -->
+        <div class="card">
+            <div class="form-group">
+                <label for="targetIncome">Desired Annual Net Income ($)</label>
+                <input type="number" id="targetIncome" value="75000" min="0" step="1000">
+            </div>
+            <div class="form-group">
+                <label for="expenses">Annual Business Expenses ($ Software, Gear, Office)</label>
+                <input type="number" id="expenses" value="5000" min="0" step="500">
+            </div>
+            <div class="form-group">
+                <label for="taxRate">Estimated Tax Rate (%)</label>
+                <input type="number" id="taxRate" value="25" min="0" max="80">
+            </div>
+            <div class="form-group">
+                <label for="billableHours">Billable Hours Per Week</label>
+                <input type="number" id="billableHours" value="25" min="1" max="80">
+            </div>
+            <div class="form-group">
+                <label for="weeksOff">Weeks Off Per Year (Vacation + Sick Days)</label>
+                <input type="number" id="weeksOff" value="4" min="0" max="50">
+            </div>
+            <div class="form-group">
+                <label for="projectHours">Estimated Hours for Specific Project (Optional)</label>
+                <input type="number" id="projectHours" value="40" min="1">
+            </div>
+        </div>
+
+        <!-- Output & Monetization Section -->
+        <div class="card">
+            <div class="result-box">
+                <h2>Recommended Hourly Rate</h2>
+                <div class="rate-display" id="hourlyRate">$0/hr</div>
+                <p style="font-size: 0.85rem; color: var(--muted);">Minimum rate needed to hit your goals</p>
+            </div>
+
+            <ul class="breakdown">
+                <li><span>Suggested Project Quote:</span> <strong id="projectQuote">$0</strong></li>
+                <li><span>Gross Revenue Needed:</span> <strong id="grossNeeded">$0</strong></li>
+                <li><span>Total Billable Hours / Year:</span> <strong id="totalHours">0 hrs</strong></li>
+                <li><span>Effective Day Rate (8 hrs):</span> <strong id="dayRate">$0/day</strong></li>
+            </ul>
+
+            <!-- AFFILIATE OFFER 1: High-converting contextual placement -->
+            <div class="affiliate-box">
+                <h3>Ready to send this quote to a client?</h3>
+                <p>Automate your proposals, contracts, and invoices with zero late fees using top-rated freelance billing software.</p>
+                <a href="https://YOUR_AFFILIATE_LINK_HERE" target="_blank" rel="nofollow sponsored" class="btn-affiliate">
+                    Create Free Invoice & Contract &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MIDDLE AD SLOT -->
+    <div class="ad-slot">
+        [AD_SLOT_PLACEHOLDER: Responsive In-Article Ad]
+    </div>
+
+    <!-- SEO Content Section (Helps the site rank on Google for passive organic traffic) -->
+    <section class="seo-content">
+        <h2>How to Calculate Your Freelance Hourly Rate</h2>
+        <p>Many new freelancers make the mistake of dividing their desired salary by 2,080 hours (40 hours a week for 52 weeks). However, independent contractors do not get paid time off, employer-sponsored health insurance, or 40 hours of pure client work every week.</p>
+        <p>Between marketing, client calls, bookkeeping, and admin tasks, most full-time freelancers average between <strong>20 to 30 billable hours per week</strong>. Factoring in self-employment taxes and software overhead ensures your business remains profitable year-round.</p>
+        <p style="margin-top: 15px;"><strong>Pro Tip:</strong> Open a dedicated business checking account to automatically set aside <span id="taxSetAside">25%</span> of every client payment for taxes. <a href="https://YOUR_BANK_AFFILIATE_LINK" target="_blank" rel="nofollow sponsored" style="color: var(--primary);">Compare top no-fee business accounts here.</a></p>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Freelance Rate Calculator. Free tool for independent professionals.</p>
+    </footer>
+</div>
+
+<script>
+    const inputs = ['targetIncome', 'expenses', 'taxRate', 'billableHours', 'weeksOff', 'projectHours'];
+    
+    function calculateRates() {
+        const netIncome = parseFloat(document.getElementById('targetIncome').value) || 0;
+        const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+        const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+        const billableHours = parseFloat(document.getElementById('billableHours').value) || 1;
+        const weeksOff = parseFloat(document.getElementById('weeksOff').value) || 0;
+        const projectHours = parseFloat(document.getElementById('projectHours').value) || 0;
+
+        // Calculate gross revenue needed before taxes
+        const effectiveTaxMultiplier = taxRate >= 0.95 ? 0.05 : (1 - taxRate);
+        const grossNeeded = (netIncome + expenses) / effectiveTaxMultiplier;
+
+        // Calculate annual billable hours
+        const workingWeeks = Math.max(1, 52 - weeksOff);
+        const totalHours = workingWeeks * billableHours;
+
+        // Calculate rates
+        const hourlyRate = Math.ceil(grossNeeded / totalHours);
+        const projectQuote = hourlyRate * projectHours;
+        const dayRate = hourlyRate * 8;
+
+        // Format currency
+        const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+        document.getElementById('hourlyRate').textContent = `${fmt.format(hourlyRate)}/hr`;
+        document.getElementById('projectQuote').textContent = fmt.format(projectQuote);
+        document.getElementById('grossNeeded').textContent = fmt.format(grossNeeded);
+        document.getElementById('totalHours').textContent = `${totalHours.toLocaleString()} hrs`;
+        document.getElementById('dayRate').textContent = `${fmt.format(dayRate)}/day`;
+        document.getElementById('taxSetAside').textContent = `${Math.round(taxRate * 100)}%`;
+    }
+
+    inputs.forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateRates);
+    });
+
+    // Initial calculation on load
+    calculateRates();
+</script>
+
+</body>
+</html>

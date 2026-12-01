@@ -3,172 +3,781 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free Freelance Hourly Rate & Project Quote Calculator. Calculate your ideal freelance rate based on income goals, taxes, and expenses.">
-    <title>Freelance Rate & Quote Calculator | Free Pricing Tool</title>
+    <meta name="description" content="Free Freelance Hourly Rate, Project Quote & Proposal Calculator. Calculate profitable rates with taxes, expenses, 3-tier pricing, and instant PDF quotes.">
+    <meta property="og:title" content="Freelance Rate & Client Quote Calculator">
+    <meta property="og:description" content="Calculate your minimum profitable hourly rate, compare 3-tier project quotes, and export a client proposal PDF in seconds.">
+    <meta property="og:type" content="website">
+    <title>Freelance Rate &amp; Proposal Calculator | Free Pricing Tool</title>
+
+    <!-- Google SEO Rich Snippet Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Freelance Rate & Proposal Calculator",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free interactive calculator for freelancers and consultants to determine profitable hourly rates, project quotes, and tax set-asides."
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
+            --primary-soft: #eff6ff;
+            --primary-border: #bfdbfe;
+            --bg: #f1f5f9;
             --card: #ffffff;
+            --card-alt: #f8fafc;
             --text: #0f172a;
             --muted: #64748b;
             --border: #e2e8f0;
+            --input-bg: #ffffff;
             --accent: #10b981;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
-        .container { max-width: 900px; margin: 0 auto; }
-        header { text-align: center; margin-bottom: 30px; }
-        header h1 { font-size: 2rem; margin-bottom: 8px; }
-        header p { color: var(--muted); }
-        
-        /* Ad Banner Slot */
-        .ad-slot {
-            background: #e2e8f0;
-            border: 1px dashed #94a3b8;
-            color: #475569;
-            text-align: center;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            --accent-hover: #059669;
+            --aff-bg: #f0fdf4;
+            --aff-border: #bbf7d0;
+            --aff-title: #166534;
+            --aff-text: #15803d;
+            --ad-bg: #e2e8f0;
+            --ad-border: #94a3b8;
+            --ad-text: #475569;
+            --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
         }
 
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-hover: #60a5fa;
+            --primary-soft: rgba(59, 130, 246, 0.14);
+            --primary-border: rgba(59, 130, 246, 0.35);
+            --bg: #0b1120;
+            --card: #111827;
+            --card-alt: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #1f2937;
+            --input-bg: #0f172a;
+            --accent: #10b981;
+            --accent-hover: #34d399;
+            --aff-bg: rgba(16, 185, 129, 0.1);
+            --aff-border: rgba(16, 185, 129, 0.28);
+            --aff-title: #6ee7b7;
+            --aff-text: #a7f3d0;
+            --ad-bg: #1e293b;
+            --ad-border: #334155;
+            --ad-text: #94a3b8;
+            --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .container { max-width: 1080px; margin: 0 auto; }
+
+        /* Top Navigation Bar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .logo-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+        .brand p { color: var(--muted); font-size: 0.88rem; }
+
+        .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn-control, .currency-select {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+        .btn-control:hover, .currency-select:hover { border-color: var(--primary); }
+        .btn-control:active { transform: scale(0.98); }
+
+        /* Quick Presets Bar */
+        .presets-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .presets-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .presets-label { font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+        .preset-pill {
+            background: var(--card-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .preset-pill:hover { border-color: var(--primary); color: var(--primary); }
+        .reset-link {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .reset-link:hover { color: var(--text); }
+
+        /* Ad Banner Slot */
+        .ad-slot {
+            background: var(--ad-bg);
+            border: 1px dashed var(--ad-border);
+            color: var(--ad-text);
+            text-align: center;
+            padding: 14px;
+            margin: 18px 0;
+            border-radius: 10px;
+            font-size: 0.82rem;
+        }
+
+        /* Main Two-Column Grid */
+        .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; }
+        @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
 
         .card {
             background: var(--card);
             padding: 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
             border: 1px solid var(--border);
         }
 
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
-        input[type="number"] {
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-header h2 { font-size: 1.05rem; font-weight: 700; }
+        .step-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        /* Input Controls + Sliders */
+        .form-group { margin-bottom: 18px; }
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        label { font-weight: 600; font-size: 0.88rem; }
+        .hint { color: var(--muted); font-size: 0.78rem; }
+
+        .input-with-slider { display: flex; flex-direction: column; gap: 8px; }
+        input[type="number"], input[type="text"], select.modal-input {
             width: 100%;
             padding: 10px 12px;
+            background: var(--input-bg);
+            color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 1rem;
-        }
-        input[type="number"]:focus { outline: 2px solid var(--primary); border-color: transparent; }
-
-        .result-box {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            padding: 20px;
             border-radius: 8px;
-            text-align: center;
-            margin-bottom: 20px;
+            font-size: 0.98rem;
+            font-weight: 600;
         }
-        .result-box h2 { font-size: 0.9rem; text-transform: uppercase; color: var(--primary); letter-spacing: 0.05em; }
-        .rate-display { font-size: 2.75rem; font-weight: 800; color: var(--text); margin: 8px 0; }
-        
-        .breakdown { list-style: none; margin-bottom: 24px; }
+        input[type="number"]:focus, input[type="text"]:focus, select.modal-input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Hero Rate Display */
+        .result-hero {
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .result-hero .eyebrow {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 0.07em;
+            font-weight: 800;
+        }
+        .rate-display {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--text);
+            margin: 4px 0 10px;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+        .sub-metrics {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .metric-pill {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .metric-pill span { color: var(--muted); font-weight: 500; }
+
+        /* 3-Tier Package Quotes */
+        .tiers-section { margin-bottom: 20px; }
+        .tiers-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .tiers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        @media (max-width: 520px) { .tiers-grid { grid-template-columns: 1fr; } }
+
+        .tier-card {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        .tier-card.featured {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .tier-name { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+        .tier-card.featured .tier-name { color: var(--primary); }
+        .tier-price { font-size: 1.15rem; font-weight: 800; margin: 4px 0; }
+        .tier-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+
+        /* Chart & Breakdown */
+        .chart-wrapper {
+            position: relative;
+            height: 205px;
+            width: 100%;
+            margin: 14px 0 18px;
+        }
+
+        .breakdown { list-style: none; margin-bottom: 18px; }
         .breakdown li {
             display: flex;
             justify-content: space-between;
             padding: 8px 0;
             border-bottom: 1px solid var(--border);
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
+        .breakdown li:last-child { border-bottom: none; }
 
-        /* High-Converting Affiliate Box */
-        .affiliate-box {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            padding: 16px;
-            border-radius: 8px;
+        /* Action Buttons */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
         }
-        .affiliate-box h3 { font-size: 1rem; color: #166534; margin-bottom: 6px; }
-        .affiliate-box p { font-size: 0.85rem; color: #15803d; margin-bottom: 12px; }
-        .btn-affiliate {
+        @media (max-width: 480px) { .action-row { grid-template-columns: 1fr; } }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-secondary {
+            background: var(--card-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-secondary:hover { border-color: var(--primary); }
+
+        /* Affiliate Monetization Card */
+        .affiliate-box {
+            background: var(--aff-bg);
+            border: 1px solid var(--aff-border);
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .affiliate-tag {
             display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--aff-title);
+            margin-bottom: 4px;
+        }
+        .affiliate-box h3 { font-size: 0.98rem; color: var(--aff-title); margin-bottom: 5px; }
+        .affiliate-box p { font-size: 0.84rem; color: var(--aff-text); margin-bottom: 12px; }
+        .btn-affiliate {
+            display: block;
             background: var(--accent);
-            color: white;
+            color: #ffffff;
             text-decoration: none;
             padding: 10px 16px;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            width: 100%;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
             text-align: center;
         }
-        .btn-affiliate:hover { opacity: 0.9; }
+        .btn-affiliate:hover { background: var(--accent-hover); }
 
-        .seo-content { margin-top: 40px; padding: 24px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
-        .seo-content h2 { margin-bottom: 12px; font-size: 1.3rem; }
-        .seo-content p { margin-bottom: 12px; color: var(--muted); font-size: 0.95rem; }
-        footer { text-align: center; margin-top: 30px; font-size: 0.85rem; color: var(--muted); }
+        /* SEO Guide & Interactive FAQ Accordion */
+        .seo-section {
+            margin-top: 28px;
+            padding: 26px;
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .seo-section h2 { font-size: 1.25rem; margin-bottom: 12px; }
+        .seo-section p { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
+
+        .faq-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+        details {
+            background: var(--card-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+        summary {
+            font-weight: 700;
+            font-size: 0.94rem;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: "+"; font-size: 1.2rem; color: var(--primary); }
+        details[open] summary::after { content: "−"; }
+        details p { margin-top: 10px; margin-bottom: 0; font-size: 0.89rem; color: var(--muted); }
+
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        /* Client Quote Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            max-width: 620px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 540px) { .modal-grid { grid-template-columns: 1fr; } }
+
+        /* Print-Ready Quote Sheet Preview */
+        #printableQuote {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .quote-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .quote-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+        .quote-table th {
+            text-align: left;
+            background: #f1f5f9;
+            padding: 8px 10px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        .quote-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .quote-total-row td {
+            font-weight: 800;
+            font-size: 1.05rem;
+            border-top: 2px solid #0f172a;
+            border-bottom: none;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 2000;
+        }
+        .toast.show { opacity: 1; }
+
+        /* Print Stylesheet: Outputs Clean PDF Proposal */
+        @media print {
+            body * { visibility: hidden; }
+            #printableQuote, #printableQuote * { visibility: visible; }
+            #printableQuote {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                padding: 0;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <header>
-        <h1>Freelance Rate & Quote Calculator</h1>
-        <p>Calculate your minimum profitable hourly rate and project quotes in seconds.</p>
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo-badge" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+            </div>
+            <div>
+                <h1>Freelance Rate &amp; Quote Studio</h1>
+                <p>Calculate profitable hourly rates, 3-tier project packages, and client proposals.</p>
+            </div>
+        </div>
+        <div class="controls">
+            <select id="currencySelect" class="currency-select" aria-label="Select Currency">
+                <option value="USD">USD ($)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD ($)</option>
+                <option value="AUD">AUD ($)</option>
+            </select>
+            <button id="shareBtn" class="btn-control" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share Setup
+            </button>
+            <button id="themeToggle" class="btn-control" type="button" aria-label="Toggle Dark Mode">
+                🌙 Dark
+            </button>
+        </div>
     </header>
 
-    <!-- TOP AD SLOT: Replace with Google AdSense / Ezoic Code -->
-    <div class="ad-slot">
-        [AD_SLOT_PLACEHOLDER: 728x90 Leaderboard Banner]
+    <!-- Quick Start Presets -->
+    <div class="presets-bar">
+        <div class="presets-group">
+            <span class="presets-label">Quick Presets:</span>
+            <button type="button" class="preset-pill" data-preset="junior">Starter / Junior</button>
+            <button type="button" class="preset-pill" data-preset="mid">Full-Time Pro</button>
+            <button type="button" class="preset-pill" data-preset="senior">Senior / Agency</button>
+        </div>
+        <button type="button" id="resetBtn" class="reset-link">Reset defaults</button>
     </div>
 
+    <!-- TOP AD SLOT: Replace with Google AdSense / Ad Network Code -->
+    <div class="ad-slot">
+        [AD_SLOT_PLACEHOLDER: 728x90 Responsive Leaderboard Banner]
+    </div>
+
+    <!-- Main Calculator Grid -->
     <div class="grid">
-        <!-- Input Section -->
+        <!-- Left Column: Inputs -->
         <div class="card">
-            <div class="form-group">
-                <label for="targetIncome">Desired Annual Net Income ($)</label>
-                <input type="number" id="targetIncome" value="75000" min="0" step="1000">
+            <div class="card-header">
+                <h2>Income &amp; Workload</h2>
+                <span class="step-badge">Step 1</span>
             </div>
+
             <div class="form-group">
-                <label for="expenses">Annual Business Expenses ($ Software, Gear, Office)</label>
-                <input type="number" id="expenses" value="5000" min="0" step="500">
+                <div class="label-row">
+                    <label for="targetIncome">Desired Annual Net Pay (<span class="curr-symbol">$</span>)</label>
+                    <span class="hint">Take-home income</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="targetIncome" value="75000" min="0" step="1000">
+                    <input type="range" id="targetIncomeSlider" value="75000" min="5000" max="300000" step="1000" aria-label="Target Income Slider">
+                </div>
             </div>
+
             <div class="form-group">
-                <label for="taxRate">Estimated Tax Rate (%)</label>
-                <input type="number" id="taxRate" value="25" min="0" max="80">
+                <div class="label-row">
+                    <label for="expenses">Annual Business Expenses (<span class="curr-symbol">$</span>)</label>
+                    <span class="hint">Software, laptop, office</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="expenses" value="5000" min="0" step="500">
+                    <input type="range" id="expensesSlider" value="5000" min="0" max="60000" step="500" aria-label="Expenses Slider">
+                </div>
             </div>
+
             <div class="form-group">
-                <label for="billableHours">Billable Hours Per Week</label>
-                <input type="number" id="billableHours" value="25" min="1" max="80">
+                <div class="label-row">
+                    <label for="taxRate">Estimated Tax Rate (%)</label>
+                    <span class="hint">Income + self-employment</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="taxRate" value="25" min="0" max="75">
+                    <input type="range" id="taxRateSlider" value="25" min="0" max="60" step="1" aria-label="Tax Rate Slider">
+                </div>
             </div>
+
             <div class="form-group">
-                <label for="weeksOff">Weeks Off Per Year (Vacation + Sick Days)</label>
-                <input type="number" id="weeksOff" value="4" min="0" max="50">
+                <div class="label-row">
+                    <label for="billableHours">Billable Hours Per Week</label>
+                    <span class="hint">Paid client work only</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="billableHours" value="25" min="1" max="80">
+                    <input type="range" id="billableHoursSlider" value="25" min="5" max="60" step="1" aria-label="Billable Hours Slider">
+                </div>
             </div>
+
             <div class="form-group">
-                <label for="projectHours">Estimated Hours for Specific Project (Optional)</label>
-                <input type="number" id="projectHours" value="40" min="1">
+                <div class="label-row">
+                    <label for="weeksOff">Weeks Off Per Year</label>
+                    <span class="hint">Vacation + sick leave</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="weeksOff" value="4" min="0" max="50">
+                    <input type="range" id="weeksOffSlider" value="4" min="0" max="20" step="1" aria-label="Weeks Off Slider">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <div class="label-row">
+                    <label for="projectHours">Project Size Estimate (Hours)</label>
+                    <span class="hint">For fixed-price quotes</span>
+                </div>
+                <div class="input-with-slider">
+                    <input type="number" id="projectHours" value="40" min="1" max="2000">
+                    <input type="range" id="projectHoursSlider" value="40" min="5" max="300" step="5" aria-label="Project Hours Slider">
+                </div>
             </div>
         </div>
 
-        <!-- Output & Monetization Section -->
+        <!-- Right Column: Results, Tiers, Chart & Export -->
         <div class="card">
-            <div class="result-box">
-                <h2>Recommended Hourly Rate</h2>
+            <div class="card-header">
+                <h2>Your Recommended Rates</h2>
+                <span class="step-badge">Live Results</span>
+            </div>
+
+            <div class="result-hero">
+                <div class="eyebrow">Minimum Profitable Hourly Rate</div>
                 <div class="rate-display" id="hourlyRate">$0/hr</div>
-                <p style="font-size: 0.85rem; color: var(--muted);">Minimum rate needed to hit your goals</p>
+                <div class="sub-metrics">
+                    <div class="metric-pill"><span>Day Rate (8h):</span> <strong id="dayRate">$0</strong></div>
+                    <div class="metric-pill"><span>Monthly Target:</span> <strong id="monthlyTarget">$0</strong></div>
+                </div>
+            </div>
+
+            <!-- 3-Tier Fixed Project Packages -->
+            <div class="tiers-section">
+                <div class="tiers-title">
+                    <span>Fixed-Price Project Packages (<span id="projectHoursLabel">40</span> hrs)</span>
+                    <span>Value Anchoring</span>
+                </div>
+                <div class="tiers-grid">
+                    <div class="tier-card">
+                        <div class="tier-name">Essential (1.0x)</div>
+                        <div class="tier-price" id="tierBasic">$0</div>
+                        <div class="tier-desc">Base deliverables, 1 revision round</div>
+                    </div>
+                    <div class="tier-card featured">
+                        <div class="tier-name">Standard (1.2x)</div>
+                        <div class="tier-price" id="tierStandard">$0</div>
+                        <div class="tier-desc">Includes 20% scope buffer &amp; priority support</div>
+                    </div>
+                    <div class="tier-card">
+                        <div class="tier-name">Rush / Pro (1.5x)</div>
+                        <div class="tier-price" id="tierPriority">$0</div>
+                        <div class="tier-desc">Fast-track delivery &amp; full commercial rights</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Chart.js Breakdown -->
+            <div class="chart-wrapper">
+                <canvas id="breakdownChart"></canvas>
             </div>
 
             <ul class="breakdown">
-                <li><span>Suggested Project Quote:</span> <strong id="projectQuote">$0</strong></li>
-                <li><span>Gross Revenue Needed:</span> <strong id="grossNeeded">$0</strong></li>
-                <li><span>Total Billable Hours / Year:</span> <strong id="totalHours">0 hrs</strong></li>
-                <li><span>Effective Day Rate (8 hrs):</span> <strong id="dayRate">$0/day</strong></li>
+                <li><span>Required Annual Gross Revenue:</span> <strong id="grossNeeded">$0</strong></li>
+                <li><span>Estimated Annual Tax Reserve:</span> <strong id="taxDollarDisplay">$0</strong></li>
+                <li><span>Total Annual Billable Hours:</span> <strong id="totalHours">0 hrs</strong></li>
             </ul>
 
-            <!-- AFFILIATE OFFER 1: High-converting contextual placement -->
+            <!-- Export & Copy Buttons -->
+            <div class="action-row">
+                <button type="button" id="openQuoteModalBtn" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Generate Client Quote PDF
+                </button>
+                <button type="button" id="copySummaryBtn" class="btn-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy Breakdown
+                </button>
+            </div>
+
+            <!-- AFFILIATE OFFER 1: Replace YOUR_AFFILIATE_LINK_HERE -->
             <div class="affiliate-box">
-                <h3>Ready to send this quote to a client?</h3>
-                <p>Automate your proposals, contracts, and invoices with zero late fees using top-rated freelance billing software.</p>
+                <span class="affiliate-tag">Recommended Tool</span>
+                <h3>Turn this quote into a signed contract &amp; invoice</h3>
+                <p>Send automated proposals, e-contracts, and recurring invoices so clients pay on time without awkward follow-ups.</p>
                 <a href="https://YOUR_AFFILIATE_LINK_HERE" target="_blank" rel="nofollow sponsored" class="btn-affiliate">
-                    Create Free Invoice & Contract &rarr;
+                    Try Free Freelance Invoicing &amp; Contracts &rarr;
                 </a>
             </div>
         </div>
@@ -176,64 +785,226 @@
 
     <!-- MIDDLE AD SLOT -->
     <div class="ad-slot">
-        [AD_SLOT_PLACEHOLDER: Responsive In-Article Ad]
+        [AD_SLOT_PLACEHOLDER: Responsive In-Article Display Ad]
     </div>
 
-    <!-- SEO Content Section (Helps the site rank on Google for passive organic traffic) -->
-    <section class="seo-content">
-        <h2>How to Calculate Your Freelance Hourly Rate</h2>
-        <p>Many new freelancers make the mistake of dividing their desired salary by 2,080 hours (40 hours a week for 52 weeks). However, independent contractors do not get paid time off, employer-sponsored health insurance, or 40 hours of pure client work every week.</p>
-        <p>Between marketing, client calls, bookkeeping, and admin tasks, most full-time freelancers average between <strong>20 to 30 billable hours per week</strong>. Factoring in self-employment taxes and software overhead ensures your business remains profitable year-round.</p>
-        <p style="margin-top: 15px;"><strong>Pro Tip:</strong> Open a dedicated business checking account to automatically set aside <span id="taxSetAside">25%</span> of every client payment for taxes. <a href="https://YOUR_BANK_AFFILIATE_LINK" target="_blank" rel="nofollow sponsored" style="color: var(--primary);">Compare top no-fee business accounts here.</a></p>
+    <!-- SEO Guide & FAQ Section -->
+    <section class="seo-section">
+        <h2>How Freelance Rate Calculation Works</h2>
+        <p>Standard full-time employees work roughly 2,080 hours per year while receiving paid leave, health benefits, and employer-covered payroll taxes. Independent freelancers spend 25% to 40% of their week on non-billable tasks like client discovery, proposals, marketing, and bookkeeping.</p>
+        <p><strong>Tax Planning Tip:</strong> Automatically transfer <span id="taxSetAside">25%</span> of every paid client invoice into a separate high-yield business account so quarterly or annual tax filings never disrupt your cash flow. <a href="https://YOUR_BANK_AFFILIATE_LINK" target="_blank" rel="nofollow sponsored" style="color: var(--primary); font-weight: 600;">Compare no-fee business accounts &rarr;</a></p>
+
+        <div class="faq-list">
+            <details>
+                <summary>How many billable hours per week is realistic for a freelancer?</summary>
+                <p>Most full-time solo freelancers sustain 20 to 30 billable hours per week. The remaining 10 to 15 hours go toward client calls, emails, project management, and finding new work.</p>
+            </details>
+            <details>
+                <summary>Why should I offer 3 pricing tiers instead of a single hourly quote?</summary>
+                <p>Presenting Essential, Standard (with a 20% scope buffer), and Priority tiers anchors value around deliverables rather than raw hours, protects you against scope creep, and often increases average project revenue.</p>
+            </details>
+            <details>
+                <summary>How much should I add for unexpected revisions or scope creep?</summary>
+                <p>Adding a 15% to 25% contingency buffer—built automatically into the Standard tier above—covers minor client feedback rounds without cutting into your net take-home pay.</p>
+            </details>
+        </div>
     </section>
 
     <footer>
-        <p>&copy; 2026 Freelance Rate Calculator. Free tool for independent professionals.</p>
+        <p>&copy; 2026 Freelance Rate &amp; Quote Studio. Calculations are estimates for planning purposes.</p>
     </footer>
 </div>
 
+<!-- Client Proposal / PDF Modal -->
+<div id="quoteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+        <div class="modal-top">
+            <h2 id="modalHeading" style="font-size: 1.15rem;">Export Client Quote / Proposal</h2>
+            <button type="button" id="closeModalBtn" class="btn-control">✕ Close</button>
+        </div>
+
+        <div class="modal-grid">
+            <div>
+                <label for="freelancerNameInput" style="display:block; margin-bottom:4px;">Your Name / Studio</label>
+                <input type="text" id="freelancerNameInput" placeholder="e.g., Alex Rivera Design">
+            </div>
+            <div>
+                <label for="clientNameInput" style="display:block; margin-bottom:4px;">Client Name / Company</label>
+                <input type="text" id="clientNameInput" placeholder="e.g., Acme Corp">
+            </div>
+            <div>
+                <label for="projectNameInput" style="display:block; margin-bottom:4px;">Project Title</label>
+                <input type="text" id="projectNameInput" placeholder="e.g., Website Redesign &amp; Build">
+            </div>
+            <div>
+                <label for="quoteTierSelect" style="display:block; margin-bottom:4px;">Package Tier</label>
+                <select id="quoteTierSelect" class="modal-input">
+                    <option value="1">Essential (1.0x Base Rate)</option>
+                    <option value="1.2" selected>Standard (1.2x Recommended)</option>
+                    <option value="1.5">Priority / Rush (1.5x)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Clean Print-Ready Document Preview -->
+        <div id="printableQuote">
+            <div class="quote-header">
+                <div>
+                    <h3 style="font-size: 1.25rem; color: #0f172a;">PROJECT PROPOSAL &amp; QUOTE</h3>
+                    <p style="font-size: 0.84rem; color: #475569;">Prepared by: <strong id="previewFreelancer">Independent Consultant</strong></p>
+                </div>
+                <div style="text-align: right; font-size: 0.84rem; color: #475569;">
+                    <div>Quote #: <strong id="previewQuoteNum">Q-1024</strong></div>
+                    <div>Date: <span id="previewDate"></span></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 14px; font-size: 0.9rem;">
+                <div><strong>Prepared For:</strong> <span id="previewClient">Prospective Client</span></div>
+                <div><strong>Project Scope:</strong> <span id="previewProject">Custom Freelance Project</span></div>
+            </div>
+
+            <table class="quote-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Est. Effort</th>
+                        <th>Effective Rate</th>
+                        <th style="text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="previewTierDesc">Standard Package (Includes scope buffer)</td>
+                        <td id="previewHours">40 hrs</td>
+                        <td id="previewRate">$0/hr</td>
+                        <td style="text-align: right;" id="previewSubtotal">$0</td>
+                    </tr>
+                    <tr class="quote-total-row">
+                        <td colspan="3">Total Estimated Investment</td>
+                        <td style="text-align: right; color: #2563eb;" id="previewTotal">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p style="font-size: 0.78rem; color: #64748b; margin-top: 10px;">
+                Valid for 14 days from issue date. Standard terms: 50% deposit upon kickoff, 50% upon final milestone delivery.
+            </p>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" id="printQuoteBtn" class="btn-primary">
+                🖨️ Save as PDF / Print
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Feedback -->
+<div id="toast" class="toast" role="status">Copied to clipboard!</div>
+
 <script>
-    const inputs = ['targetIncome', 'expenses', 'taxRate', 'billableHours', 'weeksOff', 'projectHours'];
-    
-    function calculateRates() {
-        const netIncome = parseFloat(document.getElementById('targetIncome').value) || 0;
-        const expenses = parseFloat(document.getElementById('expenses').value) || 0;
-        const taxRate = (parseFloat(document.getElementById('taxRate').value) || 0) / 100;
-        const billableHours = parseFloat(document.getElementById('billableHours').value) || 1;
-        const weeksOff = parseFloat(document.getElementById('weeksOff').value) || 0;
-        const projectHours = parseFloat(document.getElementById('projectHours').value) || 0;
+    const currencies = {
+        USD: { code: 'USD', locale: 'en-US', symbol: '$', rate: 1, incomeMax: 300000, incomeStep: 1000, expMax: 60000, expStep: 500, roundTo: 500 },
+        INR: { code: 'INR', locale: 'en-IN', symbol: '₹', rate: 84, incomeMax: 25000000, incomeStep: 50000, expMax: 5000000, expStep: 10000, roundTo: 10000 },
+        EUR: { code: 'EUR', locale: 'en-IE', symbol: '€', rate: 0.92, incomeMax: 300000, incomeStep: 1000, expMax: 60000, expStep: 500, roundTo: 500 },
+        GBP: { code: 'GBP', locale: 'en-GB', symbol: '£', rate: 0.79, incomeMax: 250000, incomeStep: 1000, expMax: 50000, expStep: 500, roundTo: 500 },
+        CAD: { code: 'CAD', locale: 'en-CA', symbol: '$', rate: 1.38, incomeMax: 400000, incomeStep: 1000, expMax: 80000, expStep: 500, roundTo: 500 },
+        AUD: { code: 'AUD', locale: 'en-AU', symbol: '$', rate: 1.52, incomeMax: 450000, incomeStep: 1000, expMax: 90000, expStep: 500, roundTo: 500 }
+    };
 
-        // Calculate gross revenue needed before taxes
-        const effectiveTaxMultiplier = taxRate >= 0.95 ? 0.05 : (1 - taxRate);
-        const grossNeeded = (netIncome + expenses) / effectiveTaxMultiplier;
+    const presets = {
+        junior: { incomeUSD: 45000, expensesUSD: 2500, taxRate: 20, billableHours: 25, weeksOff: 3, projectHours: 30 },
+        mid:    { incomeUSD: 85000, expensesUSD: 6000, taxRate: 25, billableHours: 25, weeksOff: 4, projectHours: 40 },
+        senior: { incomeUSD: 150000, expensesUSD: 12000, taxRate: 30, billableHours: 22, weeksOff: 5, projectHours: 60 }
+    };
 
-        // Calculate annual billable hours
-        const workingWeeks = Math.max(1, 52 - weeksOff);
-        const totalHours = workingWeeks * billableHours;
+    let currentCurrency = 'USD';
+    let breakdownChart = null;
+    let latestResults = { hourlyRate: 0, projectHours: 40, grossNeeded: 0, dayRate: 0 };
 
-        // Calculate rates
-        const hourlyRate = Math.ceil(grossNeeded / totalHours);
-        const projectQuote = hourlyRate * projectHours;
-        const dayRate = hourlyRate * 8;
-
-        // Format currency
-        const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-
-        document.getElementById('hourlyRate').textContent = `${fmt.format(hourlyRate)}/hr`;
-        document.getElementById('projectQuote').textContent = fmt.format(projectQuote);
-        document.getElementById('grossNeeded').textContent = fmt.format(grossNeeded);
-        document.getElementById('totalHours').textContent = `${totalHours.toLocaleString()} hrs`;
-        document.getElementById('dayRate').textContent = `${fmt.format(dayRate)}/day`;
-        document.getElementById('taxSetAside').textContent = `${Math.round(taxRate * 100)}%`;
+    function formatMoney(amount) {
+        const cfg = currencies[currentCurrency];
+        return new Intl.NumberFormat(cfg.locale, {
+            style: 'currency',
+            currency: cfg.code,
+            maximumFractionDigits: 0
+        }).format(amount);
     }
 
-    inputs.forEach(id => {
-        document.getElementById(id).addEventListener('input', calculateRates);
-    });
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2400);
+    }
 
-    // Initial calculation on load
-    calculateRates();
-</script>
+    function getChartTextColor() {
+        return document.documentElement.getAttribute('data-theme') === 'dark' ? '#cbd5e1' : '#334155';
+    }
 
-</body>
-</html>
+    function initChart() {
+        const ctx = document.getElementById('breakdownChart').getContext('2d');
+        breakdownChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Net Take-Home Pay', 'Tax Reserve', 'Business Expenses'],
+                datasets: [{
+                    data: [75000, 26667, 5000],
+                    backgroundColor: ['#10b981', '#f59e0b', '#3b82f6'],
+                    borderWidth: 0,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: getChartTextColor(),
+                            padding: 14,
+                            usePointStyle: true,
+                            font: { size: 12, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+                                return ` ${context.label}: ${formatMoney(val)} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function applyCurrencyBounds(currCode) {
+        const cfg = currencies[currCode];
+        const incInput = document.getElementById('targetIncome');
+        const incSlider = document.getElementById('targetIncomeSlider');
+        const expInput = document.getElementById('expenses');
+        const expSlider = document.getElementById('expensesSlider');
+
+        incInput.step = cfg.incomeStep;
+        incSlider.max = cfg.incomeMax;
+        incSlider.step = cfg.incomeStep;
+
+        expInput.step = cfg.expStep;
+        expSlider.max = cfg.expMax;
+        expSlider.step = cfg.expStep;
+
+        document.querySelectorAll('.curr-symbol').forEach(el => {
+            el.textContent = cfg.symbol;
+        });
+    }
+
+    function syncSlidersFromInputs() {
+        ['targetIncome', 'expenses', 'taxRate', 'billableHours', 'weeksOff', 'projectHours'].forEach(id => {
+            const val = parseFloat(document.getElementById(id).value) || 0;
